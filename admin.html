@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090a0d">
+  <title>Garage Admin | Anupam Garage & Auto Parts</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .admin-page{min-height:100vh;background:#0b0c10;padding:42px 5.5% 70px}
+    .admin-wrap{max-width:1180px;margin:auto}
+    .admin-top{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:32px}
+    .admin-top h1{font-family:"Barlow Condensed";font-size:42px;margin:0}
+    .admin-top p,.admin-note{color:#9da3ad}
+    .admin-login,.admin-panel{max-width:560px;background:#151820;border:1px solid var(--line);padding:28px;border-radius:5px}
+    .admin-login form{display:grid;gap:14px}
+    .admin-login label{display:grid;gap:7px;color:#aeb3bc;font-size:13px}
+    .admin-login input{height:46px;background:#0d0f13;border:1px solid var(--line);color:white;padding:0 12px}
+    .admin-error{min-height:20px;color:#ff9b72;font-size:13px}
+    .admin-data{display:grid;gap:24px}
+    .admin-list{display:grid;gap:10px;margin-top:16px}
+    .admin-item{border:1px solid var(--line);background:#101217;padding:16px;border-radius:4px;display:grid;gap:8px}
+    .admin-item header{display:flex;align-items:start;justify-content:space-between;gap:12px}
+    .admin-item p{margin:0;color:#b9bec6;line-height:1.55;overflow-wrap:anywhere}
+    .admin-item time{color:#8e949e;font-size:12px}
+    .admin-item select{background:#0d0f13;color:white;border:1px solid var(--line);padding:8px}
+    .admin-empty{color:#9da3ad;padding:16px 0}
+    .admin-settings form,.admin-product-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .admin-settings label,.admin-product-form label,.inventory-item label{display:grid;gap:7px;color:#aeb3bc;font-size:13px}
+    .admin-settings input,.admin-product-form input,.inventory-item input{min-width:0;height:44px;background:#0d0f13;border:1px solid var(--line);color:white;padding:0 10px}
+    .admin-settings .admin-open-control{display:flex;align-items:center;gap:10px;grid-column:1/-1}
+    .admin-settings .admin-open-control input{width:20px;height:20px;accent-color:var(--orange)}
+    .admin-settings form button,.admin-settings form .admin-error,.admin-product-form button,.admin-product-form .admin-error{grid-column:1/-1}
+    .admin-product-form{margin-top:16px}
+    .inventory-item{grid-template-columns:minmax(0,1fr) 150px auto;align-items:end}
+    .inventory-item label input{width:100%}
+    .admin-panel h3{margin-top:30px}
+    .admin-note{font-size:13px;line-height:1.55}
+    @media(max-width:600px){.admin-page{padding:28px 15px 50px}.admin-top{align-items:flex-start;flex-direction:column}.admin-login,.admin-panel{padding:20px}.admin-item header{flex-direction:column}}
+    @media(max-width:760px){.inventory-item{grid-template-columns:1fr 1fr}.inventory-item>div{grid-column:1/-1}}
+    @media(max-width:480px){.admin-settings form,.admin-product-form{grid-template-columns:1fr}.admin-settings .admin-open-control,.admin-settings form button,.admin-settings form .admin-error,.admin-product-form button,.admin-product-form .admin-error{grid-column:1}}
+  </style>
+</head>
+<body>
+  <main class="admin-page">
+    <div class="admin-wrap">
+      <header class="admin-top">
+        <div><p class="eyebrow"><span></span> Anupam Garage</p><h1>ADMIN DASHBOARD</h1><p>Bookings, stock availability, shop status and location.</p></div>
+        <a class="btn btn-outline" href="index.html">Back to website</a>
+      </header>
+      <section id="loginPanel" class="admin-login">
+        <h2>Admin sign in</h2>
+        <form id="loginForm">
+          <label>Email<input name="email" type="email" autocomplete="username" required></label>
+          <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+          <button class="btn btn-primary" type="submit">Sign in</button>
+          <p id="loginError" class="admin-error" role="status"></p>
+        </form>
+        <p class="admin-note">Admin accounts must be created in Supabase Auth and explicitly added to <code>garage_admin_users</code>.</p>
+      </section>
+      <section id="dashboardPanel" hidden>
+        <div class="admin-top"><p id="adminIdentity"></p><button id="signOutButton" class="btn btn-outline" type="button">Sign out</button></div>
+        <p id="dashboardError" class="admin-error" role="alert" hidden></p>
+        <div class="admin-data">
+          <section class="admin-panel admin-settings">
+            <h2>Shop status and location</h2>
+            <form id="shopSettingsForm">
+              <label class="admin-open-control"><input name="isOpen" type="checkbox"> Shop is open now</label>
+              <label>Shop address<input name="address" maxlength="300" required placeholder="Enter the full shop address"></label>
+              <label>Google Maps directions link<input name="mapUrl" type="url" maxlength="1000" placeholder="https://maps.google.com/?q=..."></label>
+              <button class="btn btn-primary" type="submit">Save shop details</button>
+              <p id="shopSettingsStatus" class="admin-error" role="status"></p>
+            </form>
+          </section>
+          <section class="admin-panel">
+            <h2>Product availability</h2>
+            <p class="admin-note">Set stock to zero when unavailable. Customers see stock status and buy in person at the shop.</p>
+            <div id="productsList" class="admin-list"></div>
+            <h3>Add a product</h3>
+            <form id="addProductForm" class="admin-product-form">
+              <label>Product name<input name="name" maxlength="120" required></label>
+              <label>Category<input name="category" maxlength="80" required placeholder="Engine, Brakes, Electrical…"></label>
+              <label>Price (₹)<input name="price" type="number" min="0" step="1" required></label>
+              <label>Original price (optional)<input name="originalPrice" type="number" min="0" step="1"></label>
+              <label>Starting stock<input name="stockQuantity" type="number" min="0" max="1000000" step="1" value="0" required></label>
+              <label>Image path/HTTPS URL<input name="imageUrl" maxlength="1000" placeholder="assets/product.jpeg or https://…" required></label>
+              <label>Image description<input name="imageAlt" maxlength="200"></label>
+              <label>Badge (optional)<input name="badge" maxlength="40" placeholder="New"></label>
+              <button class="btn btn-primary" type="submit">Add product</button>
+              <p id="addProductStatus" class="admin-error" role="status"></p>
+            </form>
+          </section>
+          <section class="admin-panel"><h2>Service bookings</h2><div id="bookingsList" class="admin-list"></div></section>
+          <section class="admin-panel"><h2>Visitor greetings</h2><div id="greetingsList" class="admin-list"></div></section>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
